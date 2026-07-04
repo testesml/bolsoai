@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BolsoAI — todas as suas contas, num lugar só</title>
+<meta name="description" content="BolsoAI: controle simples de todos os seus gastos, inclusive os recorrentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<div class="fundo-neon">
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="glow glow-3"></div>
+  <div class="grade"></div>
+</div>
+
+<!-- ===== TELA DE LOGIN / CADASTRO ===== -->
+<main id="tela-login" class="tela tela-login">
+  <div class="painel-auth">
+    <div class="painel-auth-scan"></div>
+
+    <div class="marca-auth">
+      <span class="logo">Bolso<em>AI</em></span>
+      <p class="tagline">seu dinheiro, sob controle</p>
+    </div>
+
+    <div class="abas-auth" role="tablist">
+      <button type="button" class="aba-auth ativa" data-aba="entrar" role="tab" aria-selected="true">Entrar</button>
+      <button type="button" class="aba-auth" data-aba="cadastrar" role="tab" aria-selected="false">Criar conta</button>
+      <span class="aba-indicador"></span>
+    </div>
+
+    <!-- ---- LOGIN ---- -->
+    <form id="form-entrar" class="form-auth" autocomplete="off">
+      <div class="campo-flutuante">
+        <input type="email" id="entrar-email" placeholder=" " required>
+        <label for="entrar-email">E-mail</label>
+      </div>
+      <div class="campo-flutuante">
+        <input type="password" id="entrar-senha" placeholder=" " required minlength="4" maxlength="40">
+        <label for="entrar-senha">Senha</label>
+        <button type="button" class="btn-olho" data-alvo="entrar-senha" aria-label="mostrar senha">👁</button>
+      </div>
+      <p class="erro-auth" id="erro-entrar"></p>
+      <button type="submit" class="btn btn-primario btn-full">
+        <span>Entrar na conta</span>
+        <span class="btn-seta">→</span>
+      </button>
+      <button type="button" id="btn-esqueci-senha" class="btn-link">esqueci minha senha</button>
+    </form>
+
+    <!-- ---- RECUPERAÇÃO DE SENHA (oculto até o usuário clicar em "esqueci minha senha") ---- -->
+    <form id="form-recuperar" class="form-auth oculto" autocomplete="off">
+      <div class="campo-flutuante">
+        <input type="email" id="recuperar-email" placeholder=" " required>
+        <label for="recuperar-email">Seu e-mail cadastrado</label>
+      </div>
+      <p class="erro-auth" id="erro-recuperar"></p>
+      <button type="submit" class="btn btn-primario btn-full">
+        <span>Enviar link de recuperação</span>
+        <span class="btn-seta">→</span>
+      </button>
+      <button type="button" id="btn-cancelar-recuperar" class="btn-link">voltar para o login</button>
+    </form>
+
+    <!-- ---- DEFINIR NOVA SENHA (oculto; só aparece quando o usuário volta pelo link do e-mail) ---- -->
+    <form id="form-nova-senha" class="form-auth oculto" autocomplete="off">
+      <div class="campo-flutuante">
+        <input type="password" id="nova-senha" placeholder=" " required minlength="4" maxlength="40">
+        <label for="nova-senha">Nova senha</label>
+        <button type="button" class="btn-olho" data-alvo="nova-senha" aria-label="mostrar senha">👁</button>
+      </div>
+      <p class="erro-auth" id="erro-nova-senha"></p>
+      <button type="submit" class="btn btn-primario btn-full">
+        <span>Salvar nova senha</span>
+        <span class="btn-seta">→</span>
+      </button>
+    </form>
+
+    <!-- ---- CADASTRO ---- -->
+    <form id="form-cadastrar" class="form-auth oculto" autocomplete="off">
+      <div class="campo-flutuante">
+        <input type="text" id="cad-nome" placeholder=" " required maxlength="24">
+        <label for="cad-nome">Nome de usuário</label>
+      </div>
+      <div class="campo-flutuante">
+        <input type="email" id="cad-email" placeholder=" " required>
+        <label for="cad-email">Seu e-mail</label>
+      </div>
+      <div class="campo-flutuante">
+        <input type="password" id="cad-senha" placeholder=" " required minlength="4" maxlength="40">
+        <label for="cad-senha">Crie uma senha</label>
+        <button type="button" class="btn-olho" data-alvo="cad-senha" aria-label="mostrar senha">👁</button>
+      </div>
+      <div class="campo-flutuante">
+        <input type="password" id="cad-senha-confirma" placeholder=" " required minlength="4" maxlength="40">
+        <label for="cad-senha-confirma">Confirme a senha</label>
+      </div>
+      <p class="erro-auth" id="erro-cadastrar"></p>
+      <button type="submit" class="btn btn-primario btn-full">
+        <span>Criar minha conta</span>
+        <span class="btn-seta">→</span>
+      </button>
+    </form>
+
+    <p class="rodape-login">🔒 Login seguro via Supabase Auth. Sua senha nunca é salva em texto puro.</p>
+  </div>
+
+  <p class="creditos">made by <span>DisparaWeb</span></p>
+</main>
+
+<!-- ===== TELA DO PAINEL ===== -->
+<main id="tela-painel" class="tela tela-painel oculto">
+
+  <header class="topo">
+    <div class="topo-marca">Bolso<em>AI</em></div>
+    <div class="topo-usuario">
+      <span id="saudacao">Olá, —</span>
+      <button id="btn-sair" class="btn-link">sair</button>
+    </div>
+  </header>
+
+  <section class="orcamento vidro anim-entrada" id="orcamento" style="--atraso:0">
+    <div class="orcamento-topo">
+      <div class="orcamento-info">
+        <p class="eyebrow">saldo disponível este mês</p>
+        <p class="valor-saldo" id="saldo-valor">defina seu salário →</p>
+        <p class="legenda" id="saldo-status">assim você sabe quando o mês tá apertando.</p>
+      </div>
+      <div class="orcamento-editar">
+        <label for="input-salario">Salário / renda mensal</label>
+        <div class="orcamento-editar-linha">
+          <input type="number" id="input-salario" placeholder="0,00" step="0.01" min="0">
+          <button type="button" id="btn-salvar-salario" class="btn btn-primario">Salvar</button>
+        </div>
+        <span class="orcamento-salvo oculto" id="orcamento-salvo">✓ salário salvo</span>
+      </div>
+    </div>
+    <div class="barra-orcamento-fundo">
+      <div class="barra-orcamento" id="barra-orcamento" style="width:0%"></div>
+    </div>
+    <p class="orcamento-alerta oculto" id="orcamento-alerta"></p>
+  </section>
+
+  <section class="resumo">
+    <div class="cartao-resumo destaque anim-entrada" style="--atraso:0">
+      <p class="eyebrow">total gasto este mês</p>
+      <p class="valor-grande" id="total-mes">R$ 0,00</p>
+      <p class="legenda" id="comparativo-mes">comece a registrar pra ver sua evolução</p>
+    </div>
+    <div class="cartao-resumo anim-entrada" style="--atraso:1">
+      <p class="eyebrow">compromissos fixos / mês</p>
+      <p class="valor-medio" id="total-recorrente">R$ 0,00</p>
+      <p class="legenda" id="qtd-recorrentes-legenda">nenhum gasto recorrente cadastrado</p>
+    </div>
+    <div class="cartao-resumo anim-entrada" style="--atraso:2">
+      <p class="eyebrow">categoria campeã</p>
+      <p class="valor-medio" id="categoria-campea">—</p>
+      <p class="legenda" id="categoria-campea-valor">nenhum gasto ainda</p>
+    </div>
+    <div class="cartao-resumo anim-entrada" style="--atraso:3">
+      <p class="eyebrow">lançamentos</p>
+      <p class="valor-medio" id="qtd-recibos">0</p>
+      <p class="legenda">desde que você criou sua conta</p>
+    </div>
+  </section>
+
+  <section class="conteudo">
+    <div class="coluna-esquerda">
+      <div class="bloco vidro anim-entrada" style="--atraso:4">
+        <h2>Novo gasto</h2>
+        <form id="form-gasto">
+          <div class="campo">
+            <label for="input-desc">Com o que foi?</label>
+            <input type="text" id="input-desc" placeholder="ex: Conta de luz, mercado, cinema..." required maxlength="40">
+          </div>
+          <div class="campo-linha">
+            <div class="campo">
+              <label for="input-categoria">Categoria</label>
+              <select id="input-categoria" required>
+                <option value="Moradia & Contas">🏠 Moradia &amp; Contas</option>
+                <option value="Alimentação">🛒 Alimentação</option>
+                <option value="Transporte">🚗 Transporte</option>
+                <option value="Saúde">💊 Saúde</option>
+                <option value="Educação">📚 Educação</option>
+                <option value="Lazer">🎉 Lazer</option>
+                <option value="Assinaturas">📱 Assinaturas</option>
+                <option value="Outros">✨ Outros</option>
+              </select>
+            </div>
+            <div class="campo campo-pequeno">
+              <label for="input-valor">Valor (R$)</label>
+              <input type="number" id="input-valor" placeholder="0,00" step="0.01" min="0" required>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="input-data">Data</label>
+            <input type="date" id="input-data" required>
+          </div>
+          <label class="campo-checkbox">
+            <input type="checkbox" id="input-recorrente">
+            <span class="checkbox-visual"></span>
+            <span>Esse gasto se repete todo mês (ex: aluguel, internet, luz)</span>
+          </label>
+          <button type="submit" class="btn btn-primario btn-full">Adicionar gasto</button>
+        </form>
+      </div>
+
+      <div class="bloco vidro anim-entrada" style="--atraso:5">
+        <div class="bloco-topo">
+          <h2>Gastos recorrentes</h2>
+        </div>
+        <div id="lista-recorrentes" class="lista-recorrentes">
+          <p class="lista-vazia">Nenhum gasto recorrente ainda. Marque a caixinha ao adicionar um gasto fixo.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="coluna-direita">
+      <div class="bloco vidro anim-entrada" style="--atraso:5">
+        <h2>Para onde o dinheiro foi este mês</h2>
+        <div class="chart-wrap">
+          <div class="donut-container" id="donut-container">
+            <svg id="donut-svg" viewBox="0 0 200 200" class="donut-svg"></svg>
+            <div class="donut-centro">
+              <span class="donut-centro-valor" id="donut-centro-valor">R$ 0</span>
+              <span class="donut-centro-label">no mês</span>
+            </div>
+          </div>
+          <div id="chart-legenda" class="chart-legenda">
+            <p class="chart-vazio">Registre um gasto pra ver o gráfico aparecer aqui.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloco vidro anim-entrada" style="--atraso:6">
+        <div class="bloco-topo">
+          <h2>Últimos lançamentos</h2>
+          <div class="bloco-topo-acoes">
+            <button id="btn-pdf" class="btn-link">gerar relatório PDF</button>
+            <button id="btn-limpar" class="btn-link btn-link-perigo">limpar tudo</button>
+          </div>
+        </div>
+        <div id="lista-recibos" class="lista-recibos">
+          <p class="lista-vazia">Nenhum lançamento ainda. Seu primeiro gasto aparece aqui. ⚡</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="creditos creditos-painel">made by <span>DisparaWeb</span></p>
+
+</main>
+
+<!-- ===== CHAT FINANCEIRO INTELIGENTE ===== -->
+<button id="btn-chat-toggle" class="btn-chat-flutuante oculto" aria-label="Abrir assistente financeiro" aria-expanded="false">💬</button>
+
+<div id="painel-chat" class="painel-chat oculto" role="dialog" aria-label="Grana, o assistente financeiro BolsoAI">
+  <div class="chat-cabecalho" id="chat-cabecalho">
+    <div class="chat-titulo">
+      <span class="chat-avatar" id="chat-avatar">🤖</span>
+      <div>
+        <p class="chat-nome">Grana</p>
+        <p class="chat-status" id="chat-status">● seu parceiro financeiro</p>
+      </div>
+    </div>
+    <button id="btn-chat-fechar" class="btn-chat-fechar" aria-label="Fechar assistente">✕</button>
+  </div>
+
+  <div id="chat-mensagens" class="chat-mensagens"></div>
+
+  <div class="chat-sugestoes" id="chat-sugestoes">
+    <button type="button" class="chat-sugestao" data-msg="Quanto gastei este mês?">quanto gastei este mês?</button>
+    <button type="button" class="chat-sugestao" data-msg="Estou gastando demais?">tô gastando demais?</button>
+    <button type="button" class="chat-sugestao" data-msg="Onde posso cortar gastos?">onde cortar gastos</button>
+    <button type="button" class="chat-sugestao" data-msg="Sou rico?">sou rico? 👀</button>
+    <button type="button" class="chat-sugestao" data-msg="Me dê uma dica financeira">dica do dia</button>
+  </div>
+
+  <form id="form-chat" class="chat-form" autocomplete="off">
+    <input type="text" id="input-chat" placeholder="Pergunte algo ou registre um gasto..." maxlength="200">
+    <button type="submit" class="btn-chat-enviar" aria-label="Enviar mensagem">➤</button>
+  </form>
+</div>
+
+<div id="confete-container" class="confete-container" aria-hidden="true"></div>
+
+<script src="supabase.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
